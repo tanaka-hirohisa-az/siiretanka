@@ -159,7 +159,7 @@ table BEI_影響額_月次
 		annotation SummarizationSetBy = Automatic
 
 	/// BEE=JENIS BARANG、ASKARA=Product Family が WIRE のものを電線とする。
-	/// その他仕入先には分類列が無いため、電線を扱う WONDERFUL (VIETNAM) からの仕入を電線とする。
+	/// その他仕入先には分類列が無いため、電線を扱う WONDERFUL (VIETNAM) と TOKYO BOEKI (CHINA)(2026年9月から)からの仕入を電線とする。
 	column 電線区分
 		dataType: string
 		lineageTag: 7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c17
@@ -380,6 +380,10 @@ table BEI_影響額_月次
 				    // 2025-06-22 の104行は伝票番号が26xxxxxで前年ファイルにも同じ伝票が無いため2026年6月の誤記として扱う。
 				    // ファイル側が直ったら 誤記補正 を {} にする。
 				    誤記補正 = {{"2025-06-22", "2026-06-22"}},
+				    // OTHERSシートには分類列が無いため、仕入先名で電線を判定する。2026年9月から電線の仕入先が
+				    // WONDERFUL から TOKYO BOEKI (CHINA) に切り替わった(表記は末尾の「.」有無や「(CNY)」付きで揺れる)。
+				    // 品番ごとに金額の多い区分へ寄せるため、新しい仕入先を足さないと過去月の区分まで電線以外に変わる。
+				    電線仕入先 = {"WONDERFUL", "TOKYO BOEKI (CHINA)"},
 				    年月変換 = (v as any, 補正 as logical) as nullable text =>
 				        if v = null then null
 				        else if Value.Is(v, type datetime) or Value.Is(v, type date) then
@@ -414,7 +418,7 @@ table BEI_影響額_月次
 				                        仕入先 = 仕入先,
 				                        電線区分 =
 				                            if 類c = null then
-				                                (if Text.Contains(仕入先, "WONDERFUL") then "電線" else "電線以外")
+				                                (if List.AnyTrue(List.Transform(電線仕入先, (s) => Text.Contains(仕入先, s))) then "電線" else "電線以外")
 				                            else
 				                                (if 分類 = "WIRE" then "電線" else "電線以外"),
 				                        セグメント = 段名(Record.Field(_, 段c)),
