@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "c7d8e9f0a1b2345678c7",
   "position": {
     "x": 1124,
@@ -81,5 +81,23 @@
       "filterChanges": true
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "46b189335711a6e356e1",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "材料分類"
+              }
+            },
+            "Property": "材料番号"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

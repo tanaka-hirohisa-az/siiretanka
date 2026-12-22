@@ -23,11 +23,12 @@
                       "Entity": "仕入実績_影響額_月次"
                     }
                   },
-                  "Property": "PLヒット額_値上げ分_選択最終月"
+                  "Property": "PLヒット額_純額_累計"
                 }
               },
-              "queryRef": "仕入実績_影響額_月次.PLヒット額_値上げ分_選択最終月",
-              "nativeQueryRef": "PLヒット額_値上げ分_選択最終月"
+              "queryRef": "仕入実績_影響額_月次.PLヒット額_純額_累計",
+              "nativeQueryRef": "PLヒット額_純額_累計",
+              "displayName": "差引負担 累計(百万円)"
             }
           ]
         }
@@ -70,6 +71,13 @@
                   "Value": "'center'"
                 }
               }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
             }
           },
           "selector": {
@@ -84,6 +92,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Heading4'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }
@@ -101,7 +116,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'選択範囲の最終月のPLヒット額（値上がりのみ・円/月）'"
+                  "Value": "'差引負担 累計（値上げ−値下げ・選択期間・百万円）'"
                 }
               }
             }
