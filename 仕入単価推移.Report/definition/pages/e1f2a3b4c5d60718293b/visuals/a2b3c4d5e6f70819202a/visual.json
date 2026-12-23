@@ -107,11 +107,6 @@
         }
       ]
     },
-    "syncGroup": {
-      "groupName": "年月_yy年MM月",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "drillFilterOtherVisuals": true,
     "expansionStates": [
       {

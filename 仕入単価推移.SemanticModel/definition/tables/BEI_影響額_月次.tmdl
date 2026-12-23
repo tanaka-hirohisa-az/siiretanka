@@ -3,7 +3,8 @@
 /// 単価は 出所×品番 で算出し、セグメント(PLANT)は数量の分解軸。セグメントを単価の粒度に含めない理由は2つある。
 /// ひとつはBEE側で在庫場所を含めないのと同じで、合算したとき全体値に厳密に戻すため。
 /// もうひとつはPLANTの付け間違いが基準単価をずらして影響額そのものを壊すためで、2026年7月のASKARA分で実際に起きた。
-/// 基準単価＝前年の最終計上月の単価。前年に実績がない品番は当年の最初の月の単価(基準区分で判別)。
+/// 基準単価＝その行の年の前年の最終計上月の単価。前年に実績がない品番はその年の最初の月の単価(基準区分で判別)。
+/// 対象年は、その年と前年の両方の Purchase Detail があるもの。翌年のファイルを置けば式を直さずに翌年分が出る。
 /// 金額はIDR。円換算は master/為替_IDR.csv の月次レート、レートが無い月は同ファイルの「既定」(年平均)を使う。
 /// 単価判定は除外そのものではなく判定結果の保持。スライサで対象範囲を制御する。
 table BEI_影響額_月次
@@ -351,22 +352,18 @@ table BEI_影響額_月次
 		source =
 				let
 				    フォルダ = "C:\\Users\\100172\\OneDrive - TBGR（Tokyo Boeki Holdings Corporation and group companies）\\ドキュメント\\GitHub\\siiretanka\\",
-				    前年 = "2025",
-				    当年 = "2026",
 				    // Folder.Files は再帰的に走査して .git 配下まで数えるため、直下だけを見る Folder.Contents を使う。
 				    一覧 = Table.SelectRows(Folder.Contents(フォルダ), each [Extension] = ".xlsx"),
 				    // ファイル名に対象月が入っていて毎月変わる(Jan - July → Jan - August)ため、名前ではなく年で拾い、
 				    // 同じ年のものが複数あれば更新日時が新しい方を使う。毎月の運用をファイルの置き換えだけで済ませるため。
-				    購買ファイル = (年 as text) as binary =>
-				        Table.Sort(
-				            Table.SelectRows(
-				                一覧,
-				                each Text.StartsWith([Name], "03. Purchase Detail")
-				                    and Text.Contains([Name], 年)
-				                    and not Text.StartsWith([Name], "~$")
-				            ),
-				            {{"Date modified", Order.Descending}}
-				        ){0}[Content],
+				    候補 = (年 as text) as table =>
+				        Table.SelectRows(
+				            一覧,
+				            each Text.StartsWith([Name], "03. Purchase Detail")
+				                and Text.Contains([Name], 年)
+				                and not Text.StartsWith([Name], "~$")
+				        ),
+				    購買ファイル = (年 as text) as binary => Table.Sort(候補(年), {{"Date modified", Order.Descending}}){0}[Content],
 				    // 見出しは6行目、データは7行目から。列名は Column1.. のまま位置で拾う。
 				    シート = (bin as binary, 名前 as text) as table =>
 				        Table.Skip(Excel.Workbook(bin, false){[Item = 名前, Kind = "Sheet"]}[Data], 6),
@@ -378,21 +375,21 @@ table BEI_影響額_月次
 				    // OTHERSシートには日付が文字列で入っている行が274件ある(2026年7月版)。日付型だけを拾うと
 				    // 1,847百万IDRが黙って落ちるため、文字列日付も年月として読む。
 				    // 2025-06-22 の104行は伝票番号が26xxxxxで前年ファイルにも同じ伝票が無いため2026年6月の誤記として扱う。
-				    // ファイル側が直ったら 誤記補正 を {} にする。
+				    // 正しい日付の年のファイルを読むときだけ直す。ファイル側が直ったら 誤記補正 を {} にする。
 				    誤記補正 = {{"2025-06-22", "2026-06-22"}},
 				    // OTHERSシートには分類列が無いため、仕入先名で電線を判定する。2026年9月から電線の仕入先が
 				    // WONDERFUL から TOKYO BOEKI (CHINA) に切り替わった(表記は末尾の「.」有無や「(CNY)」付きで揺れる)。
 				    // 品番ごとに金額の多い区分へ寄せるため、新しい仕入先を足さないと過去月の区分まで電線以外に変わる。
 				    電線仕入先 = {"WONDERFUL", "TOKYO BOEKI (CHINA)"},
-				    年月変換 = (v as any, 補正 as logical) as nullable text =>
+				    年月変換 = (v as any, ファイル年 as text) as nullable text =>
 				        if v = null then null
 				        else if Value.Is(v, type datetime) or Value.Is(v, type date) then
 				            Date.ToText(Date.From(v), [Format = "yyyyMM"])
 				        else if Value.Is(v, type text) and Text.Length(v) >= 10 and Text.At(v, 4) = "-" then
 				            let
 				                元 = Text.Start(v, 10),
-				                当 = List.First(List.Select(誤記補正, each _{0} = 元), null),
-				                s = if 補正 and 当 <> null then 当{1} else 元
+				                当 = List.First(List.Select(誤記補正, each _{0} = 元 and Text.Start(_{1}, 4) = ファイル年), null),
+				                s = if 当 <> null then 当{1} else 元
 				            in
 				                Text.Start(s, 4) & Text.Middle(s, 5, 2)
 				        else null,
@@ -401,7 +398,7 @@ table BEI_影響額_月次
 				            t = 文字(v)
 				        in
 				            if t = "MOTORCYCLE" then "二輪" else if t = "HE-EXPORT" then "HE輸出" else if t = "HE-DOM" then "HE国内" else t,
-				    整形 = (t as table, 出所 as text, 日c as text, 品c as text, 数c as text, 金c as text, 段c as text, 仕c as nullable text, 類c as nullable text, 補正 as logical) as table =>
+				    整形 = (t as table, 出所 as text, 日c as text, 品c as text, 数c as text, 金c as text, 段c as text, 仕c as nullable text, 類c as nullable text, ファイル年 as text) as table =>
 				        let
 				            付与 = Table.AddColumn(t, "行", each
 				                let
@@ -412,7 +409,7 @@ table BEI_影響額_月次
 				                    分類 = if 類c = null then "" else 文字(Record.Field(_, 類c))
 				                in
 				                    [
-				                        年月 = 年月変換(Record.Field(_, 日c), 補正),
+				                        年月 = 年月変換(Record.Field(_, 日c), ファイル年),
 				                        出所 = 出所,
 				                        品番 = 文字(Record.Field(_, 品c)),
 				                        仕入先 = 仕入先,
@@ -430,70 +427,82 @@ table BEI_影響額_月次
 				            除去 = Table.SelectRows(展開, each [年月] <> null and [品番] <> "")
 				        in
 				            除去,
-				    読込 = (年 as text, 補正 as logical) as table =>
+				    読込 = (年 as text) as table =>
 				        let
 				            bin = 購買ファイル(年),
-				            b = 整形(シート(bin, "TB BEE"), "BEE", "Column3", "Column8", "Column11", "Column15", "Column16", null, "Column9", 補正),
-				            a = 整形(シート(bin, "ASKARA INTERNAL"), "ASK", "Column1", "Column6", "Column11", "Column14", "Column15", null, "Column5", 補正),
-				            o = 整形(シート(bin, "OTHERS SUPPLIER"), "OTH", "Column1", "Column4", "Column5", "Column9", "Column10", "Column3", null, 補正)
+				            b = 整形(シート(bin, "TB BEE"), "BEE", "Column3", "Column8", "Column11", "Column15", "Column16", null, "Column9", 年),
+				            a = 整形(シート(bin, "ASKARA INTERNAL"), "ASK", "Column1", "Column6", "Column11", "Column14", "Column15", null, "Column5", 年),
+				            o = 整形(シート(bin, "OTHERS SUPPLIER"), "OTH", "Column1", "Column4", "Column5", "Column9", "Column10", "Column3", null, 年)
 				        in
 				            Table.Combine({b, a, o}),
-				    明細 = Table.Combine({読込(前年, false), 読込(当年, true)}),
-				    キー付 = Table.AddColumn(明細, "品番キー", each [出所] & "|" & [品番], type text),
-				    月次 = Table.Group(
-				        キー付,
-				        {"品番キー", "年月"},
-				        {
-				            {"数量", each List.Sum([数量]), type number},
-				            {"金額", each List.Sum([金額]), type number},
-				            {"出所", each List.First([出所]), type text},
-				            {"品番", each List.First([品番]), type text},
-				            {"仕入先", each List.First([仕入先]), type text}
-				        }),
-				    // 同じ品番でも行によって JENIS BARANG / Product Family が WIRE だったり違ったりするものが122件ある
-				    // (SF-3 0.5R や AEX20FR など、明らかに電線のもの)。月ごとに拾うと同じ品番が月によって
-				    // 電線と電線以外を行き来して No.7/No.8 の内訳がぶれるため、品番ごとに金額の多い方へ一度だけ寄せる。
-				    区分候補 = Table.Group(キー付, {"品番キー", "電線区分"}, {{"金額", each List.Sum([金額]), type number}}),
-				    区分表 = Table.Group(区分候補, {"品番キー"}, {{"電線区分", each Table.Sort(_, {{"金額", Order.Descending}}){0}[電線区分], type text}}),
-				    有効 = Table.SelectRows(Table.AddColumn(月次, "単価", each if [数量] > 0 then [金額] / [数量] else null, type number), each [単価] <> null),
-				    前年分 = Table.SelectRows(有効, each Text.Start([年月], 4) = 前年),
-				    当年分 = Table.SelectRows(有効, each Text.Start([年月], 4) = 当年),
-				    前年集約 = Table.Group(前年分, {"品番キー"}, {{"基準年月", each List.Max([年月]), type text}, {"前年計上月数", each List.Count([年月]), Int64.Type}}),
-				    前年基準 = Table.AddColumn(
-				        Table.SelectColumns(
-				            Table.ExpandTableColumn(
-				                Table.NestedJoin(前年集約, {"品番キー", "基準年月"}, 前年分, {"品番キー", "年月"}, "m", JoinKind.Inner),
-				                "m", {"単価", "数量"}, {"基準単価", "基準数量"}),
-				            {"品番キー", "基準年月", "前年計上月数", "基準単価", "基準数量"}),
-				        "基準区分", each "前年最終月", type text),
-				    // 前年に実績が無い品番を捨てず当年初回で代用するのは、当年から取り扱いが始まった品番を
-				    // 落とすと影響額が過小になるため。どちらを使ったかは基準区分に残す。
-				    当年初回 = Table.Group(当年分, {"品番キー"}, {{"基準年月", each List.Min([年月]), type text}}),
-				    未取得 = Table.NestedJoin(当年初回, {"品番キー"}, 前年基準, {"品番キー"}, "x", JoinKind.LeftAnti),
-				    当年基準 = Table.AddColumn(
-				        Table.AddColumn(
-				            Table.SelectColumns(
-				                Table.ExpandTableColumn(
-				                    Table.NestedJoin(Table.SelectColumns(未取得, {"品番キー", "基準年月"}), {"品番キー", "基準年月"}, 当年分, {"品番キー", "年月"}, "m", JoinKind.Inner),
-				                    "m", {"単価", "数量"}, {"基準単価", "基準数量"}),
-				                {"品番キー", "基準年月", "基準単価", "基準数量"}),
-				            "前年計上月数", each 0, Int64.Type),
-				        "基準区分", each "当年初回", type text),
-				    基準 = Table.Combine({前年基準, 当年基準}),
-				    // セグメントは単価の粒度に入れず、数量と金額の分解軸としてだけ持つ。
-				    段別 = Table.Group(
-				        Table.SelectRows(キー付, each Text.Start([年月], 4) = 当年),
-				        {"品番キー", "年月", "セグメント"},
-				        {{"数量", each List.Sum([数量]), type number}, {"仕入額", each List.Sum([金額]), type number}}),
-				    単価結合 = Table.ExpandTableColumn(
-				        Table.NestedJoin(段別, {"品番キー", "年月"}, 有効, {"品番キー", "年月"}, "u", JoinKind.Inner),
-				        "u", {"単価", "出所", "品番", "仕入先"}, {"当月単価", "出所", "品番", "仕入先"}),
-				    区分結合 = Table.ExpandTableColumn(
-				        Table.NestedJoin(単価結合, {"品番キー"}, 区分表, {"品番キー"}, "w", JoinKind.Inner),
-				        "w", {"電線区分"}, {"電線区分"}),
-				    基準結合 = Table.ExpandTableColumn(
-				        Table.NestedJoin(区分結合, {"品番キー"}, 基準, {"品番キー"}, "b", JoinKind.Inner),
-				        "b", {"基準単価", "基準年月", "基準区分", "基準数量", "前年計上月数"}, {"基準単価", "基準年月", "基準区分", "基準数量", "前年計上月数"}),
+				    // ファイルがある年を探し、前年のファイルもそろっている年だけを計算する。
+				    ファイル年一覧 = List.Buffer(List.Select(List.Transform({2025..2049}, Text.From), each not Table.IsEmpty(候補(_)))),
+				    // 翌年の計算でも前年分として使うため、1年分を1回だけ読んで持っておく。
+				    年別明細 = List.Buffer(List.Transform(ファイル年一覧, each Table.Buffer(読込(_)))),
+				    明細取得 = (年 as text) as table => 年別明細{List.PositionOf(ファイル年一覧, 年)},
+				    対象年 = List.Select(ファイル年一覧, each List.Contains(ファイル年一覧, Text.From(Number.From(_) - 1))),
+				    年計算 = (当年 as text) as table =>
+				        let
+				            前年 = Text.From(Number.From(当年) - 1),
+				            明細 = Table.Combine({明細取得(前年), 明細取得(当年)}),
+				            キー付 = Table.AddColumn(明細, "品番キー", each [出所] & "|" & [品番], type text),
+				            月次 = Table.Group(
+				                キー付,
+				                {"品番キー", "年月"},
+				                {
+				                    {"数量", each List.Sum([数量]), type number},
+				                    {"金額", each List.Sum([金額]), type number},
+				                    {"出所", each List.First([出所]), type text},
+				                    {"品番", each List.First([品番]), type text},
+				                    {"仕入先", each List.First([仕入先]), type text}
+				                }),
+				            // 同じ品番でも行によって JENIS BARANG / Product Family が WIRE だったり違ったりするものが122件ある
+				            // (SF-3 0.5R や AEX20FR など、明らかに電線のもの)。月ごとに拾うと同じ品番が月によって
+				            // 電線と電線以外を行き来して No.7/No.8 の内訳がぶれるため、品番ごとに金額の多い方へ一度だけ寄せる。
+				            区分候補 = Table.Group(キー付, {"品番キー", "電線区分"}, {{"金額", each List.Sum([金額]), type number}}),
+				            区分表 = Table.Group(区分候補, {"品番キー"}, {{"電線区分", each Table.Sort(_, {{"金額", Order.Descending}}){0}[電線区分], type text}}),
+				            有効 = Table.SelectRows(Table.AddColumn(月次, "単価", each if [数量] > 0 then [金額] / [数量] else null, type number), each [単価] <> null),
+				            前年分 = Table.SelectRows(有効, each Text.Start([年月], 4) = 前年),
+				            当年分 = Table.SelectRows(有効, each Text.Start([年月], 4) = 当年),
+				            前年集約 = Table.Group(前年分, {"品番キー"}, {{"基準年月", each List.Max([年月]), type text}, {"前年計上月数", each List.Count([年月]), Int64.Type}}),
+				            前年基準 = Table.AddColumn(
+				                Table.SelectColumns(
+				                    Table.ExpandTableColumn(
+				                        Table.NestedJoin(前年集約, {"品番キー", "基準年月"}, 前年分, {"品番キー", "年月"}, "m", JoinKind.Inner),
+				                        "m", {"単価", "数量"}, {"基準単価", "基準数量"}),
+				                    {"品番キー", "基準年月", "前年計上月数", "基準単価", "基準数量"}),
+				                "基準区分", each "前年最終月", type text),
+				            // 前年に実績が無い品番を捨てず当年初回で代用するのは、当年から取り扱いが始まった品番を
+				            // 落とすと影響額が過小になるため。どちらを使ったかは基準区分に残す。
+				            当年初回 = Table.Group(当年分, {"品番キー"}, {{"基準年月", each List.Min([年月]), type text}}),
+				            未取得 = Table.NestedJoin(当年初回, {"品番キー"}, 前年基準, {"品番キー"}, "x", JoinKind.LeftAnti),
+				            当年基準 = Table.AddColumn(
+				                Table.AddColumn(
+				                    Table.SelectColumns(
+				                        Table.ExpandTableColumn(
+				                            Table.NestedJoin(Table.SelectColumns(未取得, {"品番キー", "基準年月"}), {"品番キー", "基準年月"}, 当年分, {"品番キー", "年月"}, "m", JoinKind.Inner),
+				                            "m", {"単価", "数量"}, {"基準単価", "基準数量"}),
+				                        {"品番キー", "基準年月", "基準単価", "基準数量"}),
+				                    "前年計上月数", each 0, Int64.Type),
+				                "基準区分", each "当年初回", type text),
+				            基準 = Table.Combine({前年基準, 当年基準}),
+				            // セグメントは単価の粒度に入れず、数量と金額の分解軸としてだけ持つ。
+				            段別 = Table.Group(
+				                Table.SelectRows(キー付, each Text.Start([年月], 4) = 当年),
+				                {"品番キー", "年月", "セグメント"},
+				                {{"数量", each List.Sum([数量]), type number}, {"仕入額", each List.Sum([金額]), type number}}),
+				            単価結合 = Table.ExpandTableColumn(
+				                Table.NestedJoin(段別, {"品番キー", "年月"}, 有効, {"品番キー", "年月"}, "u", JoinKind.Inner),
+				                "u", {"単価", "出所", "品番", "仕入先"}, {"当月単価", "出所", "品番", "仕入先"}),
+				            区分結合 = Table.ExpandTableColumn(
+				                Table.NestedJoin(単価結合, {"品番キー"}, 区分表, {"品番キー"}, "w", JoinKind.Inner),
+				                "w", {"電線区分"}, {"電線区分"}),
+				            基準結合 = Table.ExpandTableColumn(
+				                Table.NestedJoin(区分結合, {"品番キー"}, 基準, {"品番キー"}, "b", JoinKind.Inner),
+				                "b", {"基準単価", "基準年月", "基準区分", "基準数量", "前年計上月数"}, {"基準単価", "基準年月", "基準区分", "基準数量", "前年計上月数"})
+				        in
+				            基準結合,
+				    基準結合 = Table.Combine(List.Transform(対象年, 年計算)),
 				    為替生 = Table.PromoteHeaders(Csv.Document(File.Contents(フォルダ & "master\\為替_IDR.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
 				    既定レート = Number.From(Table.SelectRows(為替生, each [年月] = "既定"){0}[レート_IDR_JPY]),
 				    月次為替 = Table.SelectRows(為替生, each [区分] = "月次"),

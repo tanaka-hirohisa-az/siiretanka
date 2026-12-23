@@ -20,14 +20,15 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "影響額_値上げのみ_手配"
+                  "Property": "値上がり_金額"
                 }
               },
-              "queryRef": "手配_影響額_月次.影響額_値上げのみ_手配",
-              "nativeQueryRef": "影響額_値上げのみ_手配"
+              "queryRef": "入荷予定_値上がり.値上がり_金額",
+              "nativeQueryRef": "値上がり_金額",
+              "displayName": "増える支払額 計(円)"
             }
           ]
         }
@@ -40,7 +41,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'手配ベース 値上げ影響額（円/月・参考値）'"
+                  "Value": "'増える支払額 計（円）'"
                 }
               }
             }
@@ -48,6 +49,81 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cards'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'middle'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "22D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "heading": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Heading4'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    }
   }
 }

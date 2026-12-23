@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "e1f2a3b4c5d60718293b",
-  "displayName": "先行検知（手配ベース）",
+  "displayName": "直近より高い発注",
   "displayOption": "FitToPage",
   "height": 720,
   "width": 1280,
@@ -28,6 +28,11 @@
     },
     {
       "source": "f1a2b3c4d5e60718291a",
+      "target": "2a3b4c5d6e7f80910b1c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f1a2b3c4d5e60718291a",
       "target": "19203142536475869701",
       "type": "NoFilter"
     },
@@ -38,6 +43,26 @@
     },
     {
       "source": "0819203142536475860b",
+      "target": "2a3b4c5d6e7f80910b1c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0819203142536475860b",
+      "target": "19203142536475869701",
+      "type": "DataFilter"
+    },
+    {
+      "source": "2a3b4c5d6e7f80910b1c",
+      "target": "f1a2b3c4d5e60718291a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2a3b4c5d6e7f80910b1c",
+      "target": "0819203142536475860b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2a3b4c5d6e7f80910b1c",
       "target": "19203142536475869701",
       "type": "DataFilter"
     },
@@ -49,6 +74,11 @@
     {
       "source": "19203142536475869701",
       "target": "0819203142536475860b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "19203142536475869701",
+      "target": "2a3b4c5d6e7f80910b1c",
       "type": "NoFilter"
     }
   ]

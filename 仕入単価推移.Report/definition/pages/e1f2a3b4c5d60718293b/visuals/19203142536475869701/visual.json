@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "19203142536475869701",
   "position": {
     "x": 0,
-    "y": 430,
+    "y": 400,
     "z": 3000,
-    "height": 290,
+    "height": 320,
     "width": 1280,
     "tabOrder": 3000
   },
@@ -23,25 +23,27 @@
                       "Entity": "tbl_calendar"
                     }
                   },
-                  "Property": "年月_表示"
+                  "Property": "年月_yy年MM月"
                 }
               },
-              "queryRef": "tbl_calendar.年月_表示",
-              "nativeQueryRef": "年月"
+              "queryRef": "tbl_calendar.年月_yy年MM月",
+              "nativeQueryRef": "年月_yy年MM月",
+              "displayName": "納期"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
                   "Property": "材料番号"
                 }
               },
-              "queryRef": "手配_影響額_月次.材料番号",
-              "nativeQueryRef": "材料番号"
+              "queryRef": "入荷予定_値上がり.材料番号",
+              "nativeQueryRef": "材料番号",
+              "displayName": "材料番号"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "材料分類.分類名",
-              "nativeQueryRef": "分類名"
+              "nativeQueryRef": "分類名",
+              "displayName": "分類名"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "仕入先分類.仕入先名称",
-              "nativeQueryRef": "仕入先"
+              "nativeQueryRef": "仕入先名称",
+              "displayName": "仕入先"
             },
             {
               "field": {
@@ -83,133 +87,113 @@
                 }
               },
               "queryRef": "倉庫分類.仕向け区分",
-              "nativeQueryRef": "仕向け区分"
+              "nativeQueryRef": "仕向け区分",
+              "displayName": "仕向け区分"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
                   "Property": "通貨"
                 }
               },
-              "queryRef": "手配_影響額_月次.通貨",
-              "nativeQueryRef": "通貨"
+              "queryRef": "入荷予定_値上がり.通貨",
+              "nativeQueryRef": "通貨",
+              "displayName": "通貨"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "基準単価外貨"
+                  "Property": "直近仕入年月"
                 }
               },
-              "queryRef": "手配_影響額_月次.基準単価外貨",
-              "nativeQueryRef": "基準単価外貨"
+              "queryRef": "入荷予定_値上がり.直近仕入年月",
+              "nativeQueryRef": "直近仕入年月",
+              "displayName": "直近の仕入月"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "当月単価外貨"
+                  "Property": "直近仕入単価"
                 }
               },
-              "queryRef": "手配_影響額_月次.当月単価外貨",
-              "nativeQueryRef": "当月単価外貨"
+              "queryRef": "入荷予定_値上がり.直近仕入単価",
+              "nativeQueryRef": "直近仕入単価",
+              "displayName": "直近の仕入単価"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "単価差外貨"
+                  "Property": "発注単価"
                 }
               },
-              "queryRef": "手配_影響額_月次.単価差外貨",
-              "nativeQueryRef": "単価差外貨"
+              "queryRef": "入荷予定_値上がり.発注単価",
+              "nativeQueryRef": "発注単価",
+              "displayName": "発注単価"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "適用レート"
+                  "Property": "値上がり率"
                 }
               },
-              "queryRef": "手配_影響額_月次.適用レート",
-              "nativeQueryRef": "適用レート"
+              "queryRef": "入荷予定_値上がり.値上がり率",
+              "nativeQueryRef": "値上がり率",
+              "displayName": "値上がり率"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "単価変動月"
+                  "Property": "残数"
                 }
               },
-              "queryRef": "手配_影響額_月次.単価変動月",
-              "nativeQueryRef": "単価変動月"
+              "queryRef": "入荷予定_値上がり.残数",
+              "nativeQueryRef": "残数",
+              "displayName": "未納の数量"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "月次数量"
+                  "Property": "差額円貨"
                 }
               },
-              "queryRef": "手配_影響額_月次.月次数量",
-              "nativeQueryRef": "月次数量"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "手配_影響額_月次"
-                    }
-                  },
-                  "Property": "影響額円貨"
-                }
-              },
-              "queryRef": "手配_影響額_月次.影響額円貨",
-              "nativeQueryRef": "影響額円貨"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "手配_影響額_月次"
-                    }
-                  },
-                  "Property": "基準区分"
-                }
-              },
-              "queryRef": "手配_影響額_月次.基準区分",
-              "nativeQueryRef": "基準区分"
+              "queryRef": "入荷予定_値上がり.差額円貨",
+              "nativeQueryRef": "差額円貨",
+              "displayName": "増える支払額（円）"
             }
           ]
         }
@@ -221,16 +205,15 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "手配_影響額_月次"
+                    "Entity": "入荷予定_値上がり"
                   }
                 },
-                "Property": "影響額円貨"
+                "Property": "差額円貨"
               }
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": true
+        ]
       }
     },
     "visualContainerObjects": {
@@ -240,7 +223,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'手配ベース明細: 単価差は外貨で取り、単価変動月のレートで換算。金額は参考値（未完納を含み、実績とは月がずれる）'"
+                  "Value": "'直近の仕入れ実績より単価が高い発注手配（未納分）'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -249,5 +239,62 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "b7d1e4a92c6f40358e1a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "入荷予定_値上がり"
+              }
+            },
+            "Property": "単価比較"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "n",
+              "Entity": "入荷予定_値上がり",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "n"
+                          }
+                        },
+                        "Property": "単価比較"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'値上がり'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

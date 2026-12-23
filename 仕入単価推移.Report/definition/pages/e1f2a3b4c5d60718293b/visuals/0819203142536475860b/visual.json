@@ -5,12 +5,12 @@
     "x": 0,
     "y": 130,
     "z": 2000,
-    "height": 300,
-    "width": 1280,
+    "height": 270,
+    "width": 740,
     "tabOrder": 2000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,11 +23,12 @@
                       "Entity": "tbl_calendar"
                     }
                   },
-                  "Property": "年月_表示"
+                  "Property": "年月_yy年MM月"
                 }
               },
-              "queryRef": "tbl_calendar.年月_表示",
-              "nativeQueryRef": "年月",
+              "queryRef": "tbl_calendar.年月_yy年MM月",
+              "nativeQueryRef": "年月_yy年MM月",
+              "displayName": "納期",
               "active": true
             }
           ]
@@ -39,31 +40,35 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "手配_影響額_月次"
+                      "Entity": "入荷予定_値上がり"
                     }
                   },
-                  "Property": "影響額_値上げのみ_手配"
+                  "Property": "値上がり_金額"
                 }
               },
-              "queryRef": "手配_影響額_月次.影響額_値上げのみ_手配",
-              "nativeQueryRef": "手配ベース"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "仕入実績_影響額_月次"
-                    }
-                  },
-                  "Property": "影響額_値上げのみ"
-                }
-              },
-              "queryRef": "仕入実績_影響額_月次.影響額_値上げのみ",
-              "nativeQueryRef": "仕入実績ベース"
+              "queryRef": "入荷予定_値上がり.値上がり_金額",
+              "nativeQueryRef": "値上がり_金額",
+              "displayName": "増える支払額（円）"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "tbl_calendar"
+                  }
+                },
+                "Property": "年月_yy年MM月"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "visualContainerObjects": {
@@ -73,7 +78,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'先行検知: 手配ベースと仕入実績ベースの値上げ影響額（円/月）。手配が先に立ち上がれば単価変動を先に捉えている'"
+                  "Value": "'直近の仕入れ実績より単価が高い発注手配：増える支払額（円・納期の月別）'"
                 }
               }
             }
@@ -81,6 +86,21 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

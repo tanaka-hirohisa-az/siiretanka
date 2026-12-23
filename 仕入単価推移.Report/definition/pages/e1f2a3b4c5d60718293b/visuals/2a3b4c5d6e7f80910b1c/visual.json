@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "2a3b4c5d6e7f80910b1c",
+  "position": {
+    "x": 740,
+    "y": 130,
+    "z": 2500,
+    "height": 270,
+    "width": 540,
+    "tabOrder": 2500
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "tbl_calendar"
+                    }
+                  },
+                  "Property": "年月_yy年MM月"
+                }
+              },
+              "queryRef": "tbl_calendar.年月_yy年MM月",
+              "nativeQueryRef": "年月_yy年MM月",
+              "displayName": "納期"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "入荷予定_値上がり"
+                    }
+                  },
+                  "Property": "発注済み_件数"
+                }
+              },
+              "queryRef": "入荷予定_値上がり.発注済み_件数",
+              "nativeQueryRef": "発注済み_件数",
+              "displayName": "発注済み（件）"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "入荷予定_値上がり"
+                    }
+                  },
+                  "Property": "値上がり_件数"
+                }
+              },
+              "queryRef": "入荷予定_値上がり.値上がり_件数",
+              "nativeQueryRef": "値上がり_件数",
+              "displayName": "うち直近より高い（件）"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "入荷予定_値上がり"
+                    }
+                  },
+                  "Property": "値上がり_金額"
+                }
+              },
+              "queryRef": "入荷予定_値上がり.値上がり_金額",
+              "nativeQueryRef": "値上がり_金額",
+              "displayName": "増える支払額（円）"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "tbl_calendar"
+                  }
+                },
+                "Property": "年月_yy年MM月"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'納期の月ごとの件数と金額'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
